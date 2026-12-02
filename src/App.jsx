@@ -12,6 +12,7 @@ import MissionFilter from './components/MissionFilter'
 import ProjectCard from './components/ProjectCard'
 import ProjectForm from './components/ProjectForm'
 import ProjectFilter from './components/ProjectFilter'
+import SkillCard from './components/SkillCard'
 
 const initialMissions = [
   {
@@ -75,7 +76,7 @@ const initialProjects = [
     id: 3,
     title: "Portifólio",
     description: "Plataforma de evolução Dev",
-    technologies: ["JavaScript", "HTML", "CSS"],
+    technologies: ["JavaScript", "HTML", "CSS", "Bootstrap"],
     status: "Concluído",
     githubUrl: "https://github.com/Maria-Luisa1599/Portif-lio",
     deployUrl: "https://plataforma-dev-chi.vercel.app/",
@@ -216,6 +217,31 @@ function App (){
     },
   ]
 
+  const completedProjects = projects.filter((project) => (
+    project.status === "Concluído"
+  ))
+  
+  const technologyXp = {}
+  
+  completedProjects.forEach((project) => {
+    project.technologies.forEach((techn) => {
+      technologyXp[techn] = (technologyXp[techn] || 0) + 50
+    })
+  });
+  
+  const skills = Object.entries(technologyXp).map(([technology, xp]) => (
+    {technology, xp}
+  ))
+
+  const hasSkillAchievement =
+  skills.some(
+    (skill) =>
+      skill.xp >= 100
+  );
+
+  const isExplorer = skills.length >= 3
+  const isBuilder = completedProjects.length >= 3
+
   return(
     <main className='app'>
       <Header/>
@@ -335,6 +361,75 @@ function App (){
                   />
                 ))}
               </div>
+        </section>
+        <section className="skills-section">
+          <div className="skills-section__header">
+            <span className="section-eyebrow">
+              Evolução Dev
+            </span>
+
+            <h2>Régua de Evolução</h2>
+
+            <p>
+              Veja como seus projetos estão
+              desenvolvendo suas habilidades.
+            </p>
+          </div>
+          <div className="skills-grid">
+            {skills.map((skill) => (
+              <SkillCard
+                key={skill.technology}
+                technology={skill.technology}
+                xp={skill.xp}
+              />
+            ))}
+          </div>
+          {hasSkillAchievement && (
+            <div className="achievement">
+              <span>🏆</span>
+
+              <div>
+                <strong>
+                  Especialista Iniciante
+                </strong>
+
+                <p>
+                  Você alcançou 100 XP
+                  em uma tecnologia.
+                </p>
+              </div>
+            </div>
+          )}
+          {isExplorer && (
+            <div className="achievement">
+              <span>🗺️</span>
+
+              <div>
+                <strong>
+                  Explorador Dev
+                </strong>
+
+                <p>
+                  Você já explorou 3 ou mais tecnologias diferentes.
+                </p>
+              </div>
+            </div>
+          )}
+          {isBuilder && (
+            <div className="achievement">
+              <span>🛠️</span>
+              <div>
+                <strong>
+                  Construtor
+                </strong>
+
+                <p>
+                  Você já construiu mais de 3 projetos.
+                </p>
+              </div>
+            </div>
+          )}
+          
         </section>
       </div>
       <Footer/>
