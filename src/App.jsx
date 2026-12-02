@@ -11,6 +11,7 @@ import MissionSearch from './components/MissionSearch'
 import MissionFilter from './components/MissionFilter'
 import ProjectCard from './components/ProjectCard'
 import ProjectForm from './components/ProjectForm'
+import ProjectFilter from './components/ProjectFilter'
 
 const initialMissions = [
   {
@@ -91,6 +92,8 @@ function App (){
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState('Todas')
   const [techFilter, setTechFilter] = useState('Todas')
+  const [statusFilterProject, setStatusFilterProject] = useState('Todas')
+  const [techFilterProject, setTechFilterProject] = useState('Todas')
   const [difficultyFilter, setDifficultyFilter] = useState('Todas')
   const [sortedMissionsXp, setSortedMissionsXp] = useState('Nenhum')
 
@@ -142,6 +145,11 @@ function App (){
     setDifficultyFilter('Todas')
     setSortedMissionsXp('Nenhum')
   }
+  
+  function clearfiltersProject(){
+    setStatusFilterProject('Todas')
+    setTechFilterProject('Todas')
+  }
 
   const completedMissions = missions.filter((mission) => mission.completed)
   const completedMissionsCount = completedMissions.length
@@ -172,6 +180,12 @@ function App (){
       return a.xp - b.xp
     }
     return
+  })
+
+  const filteredProject = projects.filter((project) => {
+    const matchStatusProject = statusFilterProject === 'Todas' || project.status === statusFilterProject
+    const matchTechProeject = techFilterProject === 'Todas' || project.technologies.includes(techFilterProject)
+    return matchStatusProject && matchTechProeject 
   })
 
   const summaryData = [
@@ -298,9 +312,16 @@ function App (){
                 onUpdateProject={updateProject}
               />
             </div>
-              <p className='missions-results'>{projects.length}{' '}{projects.length === 1 ? 'Projeto' : 'Projetos'}</p>
+            <ProjectFilter
+              statusFilterProject={statusFilterProject}
+              onStatusChangeProject={setStatusFilterProject}
+              techFilterProject={techFilterProject}
+              onTechChangeProject={setTechFilterProject}
+              clearfiltersProject={clearfiltersProject}
+            />
+              <p className='missions-results'>{filteredProject.length}{' '}{filteredProject.length === 1 ? 'Projeto' : 'Projetos'}</p>
               <div className='projects-grid'>
-                {projects.map((project) => (
+                {filteredProject.map((project) => (
                   <ProjectCard
                     key={project.id}
                     title={project.title}
